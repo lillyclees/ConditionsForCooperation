@@ -18,7 +18,7 @@ def plot_episodes_outcomes(data, dir, episodes):
     plt.close()
     #plt.show()
 
-def plot_episode_outcome(ep_data, dir, episode):
+def plot_single_episode(ep_data, dir, episode):
     plt.plot(ep_data[0])
     plt.xlabel('Steps')
     plt.ylabel('Avg Probability of Rejecting')
@@ -90,7 +90,7 @@ def run_sims(N_sims, T, n_type, N, agent_aggs, dir):
                 time_to_meet += episode_data[4]
                 avg_ttm = threash_met / (time_to_meet + 1)
                 if threash_met < 5:
-                    plot_episode_outcome(episode_data, dir, episode)
+                    plot_single_episode(episode_data, dir, episode)
 
             #data.append(episode_data[0])
             data.append(episode_data[1])
@@ -103,7 +103,7 @@ def run_sims(N_sims, T, n_type, N, agent_aggs, dir):
 
 
 def run_simulation(T, G, K, N, alpha, delta, p_f, f, p_0, p_1, V_0, V_1):
-    history = [[],[],[], False, 0] # [p(rejecting), rejections, acceptences, threashold met]
+    history = [[],[],[], False, 0] # [p(rejecting), rejections, acceptences, threashold met, time threashold met]
     current_p = p_0
 
     agents = list(G.nodes)
@@ -117,7 +117,7 @@ def run_simulation(T, G, K, N, alpha, delta, p_f, f, p_0, p_1, V_0, V_1):
                 rejections += 1
 
         # checking if threashold was met, if so, updating reward 
-        if rejections >= K:
+        if rejections >= K and threash_met == False:
             history[3] = True
             history[4] = step
             current_p = p_1
