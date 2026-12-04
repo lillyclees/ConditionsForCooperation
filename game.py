@@ -8,49 +8,55 @@ import networkx as nx
 import time
 
 
-def plot_episodes_outcomes(data, dir, episodes):
-    for episode in data:
-        plt.plot(episode)
+def plot_avg_over_episodes(data, dir, episodes, threash, top_bar):
+    #plt.plot(top_bar)
+    plt.plot(data, label="Rejections")
+    plt.plot(threash, label="Threashold")
+    plt.legend(loc='best')
+
+    plt.fill_between(episodes, data, threash, where=(data > threash), color='C0', alpha=0.3)
+
     plt.xlabel('Steps')
-    #plt.ylabel(f'Avg Probability of Rejecting over {episodes} Episodes')
-    plt.ylabel(f'Rejections over {episodes} Episodes')
+    plt.ylabel(f'Average % of rejections over {episodes} Episodes')
     plt.savefig(f"{dir}/{episodes} episodes")
     plt.close()
     #plt.show()
 
-def plot_single_episode(ep_data, dir, episode):
-    plt.plot(ep_data[0])
-    plt.xlabel('Steps')
-    plt.ylabel('Avg Probability of Rejecting')
-    plt.savefig(f"{dir}/episodes/probs_episode {episode}")
-    plt.close()
-
-    plt.plot(ep_data[1], label="Rejections")
-    plt.plot(ep_data[2], label="Acceptances")
+def plot_single_episode(ep_data, dir, episode, threash, top_bar):
+    #plt.plot(top_bar)
+    plt.plot(ep_data, label="Rejections")
+    plt.plot(threash, label="Threashold")
     plt.legend(loc='best')
-    plt.xlabel('Steps')
-    plt.ylabel('No Players')
+
+    plt.fill_between(len(ep_data), ep_data, threash, where=(ep_data > threash), color='C0', alpha=0.3)
+
+    plt.xlabel('step t')
+    plt.ylabel('"%" of players rejecting at t')
     plt.savefig(f"{dir}/episodes/episode {episode}")
     plt.close()
     #plt.show()
 
 
-def save_game_info(N_sims, T, N, dir, agent_aggs, threash_met, t, n_type, time):
+def save_game_info(N_sims, T, N, dir, agent_aggs, threash_met, avg_ttm, n_type, run_time):
     with open(f'{dir}/run info.txt', 'w') as file:
-        info = [f"Number of episodes: {N_sims}",
+        info = [
+                f"===SIMULATION RESULTS===",
+                f"Threashold met: {(threash_met / N_sims) * 100}% ({threash_met} / {N_sims} games) || Avg time to meet threashold: {avg_ttm}",
+                f"Run time: {run_time} mins",
+                f"\n",
+                f"===SIMULATION PARAMETERS===",
+                f"Number of episodes: {N_sims}",
                 f"Rounds per episode: {T}",
-                f"Number of players: {N}",
-                f"Time: {time} secs",
-                f"{threash_met} episodes where the threashold was met ",
-                f"mean of {t} steps to meet threashold ",
-                f"========================================="
+                f"Population size: {N}",
                 f"Threashold: {agent_aggs[0]}",
+                f"\n",
+                f"=========================================",
                 f"Alpha: {agent_aggs[2]} (belief learning rate)",
                 f"Delta: {agent_aggs[3]} (discount factor)",
                 f"p_f: {agent_aggs[4]} (fairness benchmark)",
                 f"f: {agent_aggs[5]} (unfairness parameter)",
-                f"(1 - f)*p_f == p_0: {agent_aggs[6]} (inital offer)",
-                f" {agent_aggs[7]/agent_aggs[6]}*p_0 == p_1: {agent_aggs[7]} (increased offer)",
+                f"p_0: {agent_aggs[6]} (inital offer)",
+                f"p_1: {agent_aggs[7]} (increased offer)",
                 f"V_0, V_1: {agent_aggs[8], agent_aggs[9]} (continuation value)"]
         
         file.writelines(line + "\n" for line in info)
@@ -63,12 +69,13 @@ def save_game_info(N_sims, T, N, dir, agent_aggs, threash_met, t, n_type, time):
 
 def run_sims(N_sims, T, n_type, N, agent_aggs, dir):
         start = time.time()
-
-        data = []
+        threash = [(agent_aggs[0]/N)*100 for i in range(T)]
+        data = [0 for i in range(T)]
+        top_bar = [100 for i in range(T)]
 
         threash_met = 0
         time_to_meet = 0
-        avg_ttm = 0
+        avg_ttm = "N/A"
 
         # running each episode and plotting episode outcome
         for episode in range(N_sims):
@@ -84,22 +91,28 @@ def run_sims(N_sims, T, n_type, N, agent_aggs, dir):
                 agent.create_neighors(list(agents.neighbors(agent)))
 
             episode_data = run_simulation(T, agents, *agent_aggs)
+            scaled_rejections = [(i/N)*100 for i in episode_data[1]] # scaling rejections as % of pop_size
 
             if episode_data[3] == True:
                 threash_met += 1
                 time_to_meet += episode_data[4]
-                avg_ttm = threash_met / (time_to_meet + 1)
                 if threash_met < 5:
-                    plot_single_episode(episode_data, dir, episode)
+                    plot_single_episode(scaled_rejections, dir, episode, threash, top_bar)
+            
+            data = [data[i] + scaled_rejections[i] for i in range(T)]
 
-            #data.append(episode_data[0])
-            data.append(episode_data[1])
 
-        # plot average probability of acceptance over time for each episode
-        plot_episodes_outcomes(data, dir, N_sims)
+        # plot average % of rejections over all episodes
+        data = [i/N_sims for i in data]
+        plot_avg_over_episodes(data, dir, N_sims, threash, top_bar)
 
         end = time.time()
-        save_game_info(N_sims, T, N, dir, agent_aggs, threash_met, avg_ttm, n_type, end-start)
+        run_time = (end-start) / 60
+        
+        if threash_met > 0:
+            avg_ttm = (time_to_meet + 1) / threash_met
+
+        save_game_info(N_sims, T, N, dir, agent_aggs, threash_met, avg_ttm, n_type, run_time)
 
 
 def run_simulation(T, G, K, N, alpha, delta, p_f, f, p_0, p_1, V_0, V_1):
