@@ -1,0 +1,21 @@
+===SIMULATION RESULTS===
+Threashold met: 0.0% (0 / 2 games) || Avg time to meet threashold: N/A
+Run time: 0.4133423964182536 mins
+
+
+===SIMULATION PARAMETERS===
+Number of episodes: 2
+Rounds per episode: 500
+Population size: 50
+Threashold: 33
+
+
+=========================================
+Alpha: 0.15 (belief learning rate)
+Delta: 0.95 (discount factor)
+p_f: 100.0 (fairness benchmark)
+f: 0.2 (unfairness parameter)
+p_0: 80.0 (inital offer)
+p_1: 114.99999999999999 (increased offer)
+V_0, V_1: (0.0, 50.0) (continuation value)
+Fully connected network

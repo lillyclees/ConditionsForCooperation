@@ -8,13 +8,13 @@ def make_dir(name):
     run = run.strftime(f"{name} %m:%d:%Y, %H:%M:%S")
     dir_name = f"run {run}"
     os.mkdir(dir_name)
-    new_dir = f"{dir_name}/episodes"
+    new_dir = f"{dir_name}/per episode"
     os.mkdir(new_dir)
     return dir_name
 
 # game parameters
-N_sims = 100 # number of simulation runs / episodes
-T = 1000 # time steps / episode length
+N_sims = 2 # number of simulation runs / episodes
+T = 500 # time steps / episode length
 
 #N = 10 # number of agents / population size
 #K = N # threashold for collective action
@@ -35,8 +35,6 @@ V_0, V_1 = 0.0, 50.0 # continuation value, shouldnt these be proportional to p_0
 
 
 risk_av = False
-
-
 
 pop_sizes = [10, 50, 100]
 
