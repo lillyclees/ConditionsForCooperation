@@ -8,12 +8,12 @@ def make_dir(name):
     run = run.strftime(f"{name} %m:%d:%Y, %H:%M:%S")
     dir_name = f"run {run}"
     os.mkdir(dir_name)
-    new_dir = f"{dir_name}/per episode"
+    new_dir = f"{dir_name}/episodes"
     os.mkdir(new_dir)
     return dir_name
 
 # game parameters
-N_sims = 2 # number of simulation runs / episodes
+N_sims = 100 # number of simulation runs / episodes
 T = 500 # time steps / episode length
 
 #N = 10 # number of agents / population size
