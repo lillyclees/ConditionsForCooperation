@@ -19,7 +19,14 @@ T = 500 # time steps / episode length
 #N = 10 # number of agents / population size
 #K = N # threashold for collective action
 
-net_type = "F" # network type: (S)tar, (F)ully connected
+networks = {"ER": ["ER", 0.5], #(Er)dos–Renyi random network, probably of edge creation
+            "WS": ["WS", 0.2, 0.5], #(W)atts–(S)trogatz small-world network, k neighbors per node, probability of edge re-wiring
+            "S": ["S"], #(S)tar
+            "MH": ["MH"], #(M)ulti-(h)ub scale-free network
+            "HOM": ["HOM"], #(Hom)ophilous network 
+            "F": ["F"]} #(F)ully connected 
+
+net_type = networks["F"] 
 
 alpha = 0.15 # belief learning rate
 delta = 0.95 # discount factor
