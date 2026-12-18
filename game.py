@@ -68,14 +68,14 @@ def save_game_info(N_sims, T, N, dir, agent_aggs, threash_met, avg_ttm, n_type, 
         else:
             file.write('Fully connected network\n')
 
-def build_graph(agents,N):
+def build_graph(agents, N, pop_size):
     if N[0] == "ER":
         # Erdos–Renyi random network
         agents = nx.erdos_renyi_graph(agents, p=N[1])
 
     elif N[0] == "WS":
         # Watts–Strogatz small-world network
-        agents = nx.watts_strogatz_graph(agents, k= N[1], p=N[2])
+        agents = nx.watts_strogatz_graph(agents, k= int(N[1] * pop_size), p=N[2])
 
     elif N[0] == "S":
         # Centralised single-hub network
@@ -109,7 +109,7 @@ def run_sims(N_sims, T, n_type, N, agent_aggs, dir):
         for episode in range(N_sims):
             agents = build_agents(*agent_aggs)
 
-            agents = build_graph(agents, n_type)
+            agents = build_graph(agents, n_type, N)
             
             # creating belief state about each neighbor
             for agent in agents.nodes():
