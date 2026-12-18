@@ -8,6 +8,8 @@ import networkx as nx
 import time
 
 
+
+
 def plot_avg_over_episodes(data, dir, episodes, threash, top_bar):
     #plt.plot(top_bar)
     plt.plot(data, label="Rejections")
@@ -65,7 +67,33 @@ def save_game_info(N_sims, T, N, dir, agent_aggs, threash_met, avg_ttm, n_type, 
             file.write('Star network\n')
         else:
             file.write('Fully connected network\n')
-        
+
+def build_graph(agents,N):
+    if N[0] == "ER":
+        # Erdos–Renyi random network
+        agents = nx.erdos_renyi_graph(agents, p=N[1])
+
+    elif N[0] == "WS":
+        # Watts–Strogatz small-world network
+        agents = nx.watts_strogatz_graph(agents, k= N[1], p=N[2])
+
+    elif N[0] == "S":
+        # Centralised single-hub network
+        agents = nx.star_graph(agents)
+
+    elif N[0] == "MH":
+        # Multi-hub scale-free network
+        pass
+
+    elif N[0] == "HOM":
+        # Homophilous network (partitioned by ci or ri)
+        pass
+
+    else:
+        # Fully connected network 
+        agents = nx.complete_graph(agents)
+
+    return agents
 
 def run_sims(N_sims, T, n_type, N, agent_aggs, dir):
         start = time.time()
@@ -81,10 +109,7 @@ def run_sims(N_sims, T, n_type, N, agent_aggs, dir):
         for episode in range(N_sims):
             agents = build_agents(*agent_aggs)
 
-            if n_type == "S":
-                agents = nx.star_graph(agents)
-            else:
-                agents = nx.complete_graph(agents)
+            agents = build_graph(agents, n_type)
             
             # creating belief state about each neighbor
             for agent in agents.nodes():
